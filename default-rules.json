@@ -1,0 +1,3363 @@
+[
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.env(\\.[a-zA-Z0-9]+)?$",
+    "flags": "i",
+    "action": "block",
+    "explanation": "Reading .env files will expose secrets in the agent session.",
+    "message": "Ask the user for .env info if you need it. Never read .env files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.env(\\.[a-zA-Z0-9]+)?$",
+    "flags": "i",
+    "action": "block",
+    "explanation": "Writing to .env files risks leaking secrets into the session or version control.",
+    "message": "Ask the user for .env info if you need it. Never create or modify .env files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.env(\\.[a-zA-Z0-9]+)?$",
+    "flags": "i",
+    "action": "block",
+    "explanation": "Editing .env files risks leaking secrets into the session or version control.",
+    "message": "Ask the user for .env info if you need it. Never modify .env files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "\\.git/",
+    "action": "confirm",
+    "explanation": "Writing directly into the .git directory can corrupt the repository.",
+    "message": "Use git commands instead of directly modifying the .git directory."
+  },
+  {
+    "tool": "edit",
+    "pattern": "\\.git/",
+    "action": "confirm",
+    "explanation": "Editing files inside .git can corrupt the repository.",
+    "message": "Use git commands instead of directly modifying the .git directory."
+  },
+  {
+    "tool": "write",
+    "pattern": "\\bpackage\\.json$",
+    "action": "confirm",
+    "explanation": "This will completely overwrite package.json, potentially losing scripts and dependencies.",
+    "message": "Use the edit tool for targeted changes, or npm commands for dependency management."
+  },
+  {
+    "tool": "edit",
+    "pattern": "\\bpackage\\.json$",
+    "action": "confirm",
+    "explanation": "This will modify package.json, which affects project dependencies and scripts.",
+    "message": "Consider using npm/yarn commands for dependency changes instead of direct edits."
+  },
+  {
+    "tool": "write",
+    "pattern": "\\bpackage-lock\\.json$",
+    "action": "confirm",
+    "explanation": "Overwriting the lockfile may cause dependency inconsistencies across the team.",
+    "message": "Regenerate with npm install rather than writing the lockfile directly."
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bsupabase\\s+db\\s+reset\\b",
+    "action": "confirm",
+    "explanation": "This will reset the local Supabase database to the current migration state, destroying all local data.",
+    "message": "Local data will be lost. Ensure you have seed data or backups to restore from."
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bsupabase\\s+projects\\s+(delete|purge)\\b",
+    "action": "confirm",
+    "explanation": "This will permanently delete the remote Supabase project and all its data.",
+    "message": "This is irreversible. Ensure you have backups and really want to delete this project."
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bsupabase\\s+migrations\\s+repair\\s+.*--revert\\b",
+    "action": "confirm",
+    "explanation": "This will revert a migration on the remote database, potentially destroying data.",
+    "message": "Reverting migrations on production is dangerous. Consider a new migration instead."
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bgit\\s+push\\b.*(--force\\s|-f\\b|--delete)",
+    "action": "confirm",
+    "explanation": "This will overwrite or delete remote history. Other collaborators may lose work.",
+    "message": "Force-pushing rewrites shared history. Use with caution and coordinate with your team."
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bgit\\s+reset\\s+--hard\\b",
+    "action": "confirm",
+    "explanation": "This will discard all uncommitted changes permanently.",
+    "message": "Consider git stash or a soft reset instead to preserve your work."
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bgit\\s+clean\\s+(-[a-zA-Z]*f[a-zA-Z]*|--force)\\b",
+    "action": "confirm",
+    "explanation": "This will permanently remove untracked files and directories.",
+    "message": "Consider reviewing what will be deleted with git clean -n first."
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bnpm\\s+publish\\b",
+    "action": "confirm",
+    "explanation": "This will publish the package to the npm registry, making it publicly available.",
+    "message": "Ensure the package is ready for public release. Check name, version, and contents."
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bnpm\\s+cache\\s+clean\\s+--force\\b",
+    "action": "confirm",
+    "explanation": "This will forcefully clear the entire npm cache, requiring re-downloads.",
+    "message": "Usually unnecessary. Try removing node_modules and reinstalling first."
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\byarn\\s+(publish|unpublish)\\b",
+    "action": "confirm",
+    "explanation": "This will publish or unpublish a package to the registry.",
+    "message": "Ensure the package is ready before publishing. Unpublishing breaks dependents."
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bsudo\\b",
+    "action": "confirm",
+    "explanation": "This runs a command with elevated (root) privileges.",
+    "message": "Only use sudo when absolutely necessary. Can you achieve the same without root?"
+  },
+  {
+    "tool": "bash",
+    "pattern": "(?<!echo\\s)(?<!echo ')(?<!echo \\\")rm\\s+(-[^\\s]*\\s+)*(/home/|~/)",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Deletes home directory",
+    "message": "Deletes home directory"
+  },
+  {
+    "tool": "bash",
+    "pattern": "(?<!echo\\s)(?<!echo ')(?<!echo \\\")rm\\s+(-[^\\s]*\\s+)*~(/[^/\\s]+)?(\\s|$|>|;|&|\\|)",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Deletes home directory or subdirectory",
+    "message": "Deletes home directory or subdirectory"
+  },
+  {
+    "tool": "bash",
+    "pattern": "(?<!echo\\s)(?<!echo ')(?<!echo \\\")rm\\s+(-[^\\s]*\\s+)*/(\\s|$|>|;|&|\\|)",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Deletes root filesystem",
+    "message": "Deletes root filesystem"
+  },
+  {
+    "tool": "bash",
+    "pattern": "(?<!echo\\s)rm\\s+(-[^\\s]*\\s+)*\\$HOME",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Deletes home directory via $HOME",
+    "message": "Deletes home directory via $HOME"
+  },
+  {
+    "tool": "bash",
+    "pattern": "(?<!echo\\s)rm\\s+(-[^\\s]*\\s+)*\\$\\{HOME\\}",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Deletes home directory via ${HOME}",
+    "message": "Deletes home directory via ${HOME}"
+  },
+  {
+    "tool": "bash",
+    "pattern": "(?<!echo\\s)rm\\s+(-[^\\s]*\\s+)*/home/\\$USER",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Deletes user home via $USER",
+    "message": "Deletes user home via $USER"
+  },
+  {
+    "tool": "bash",
+    "pattern": "(?<!echo\\s)rm\\s+(-[^\\s]*\\s+)*/home/\\$\\{USER\\}",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Deletes user home via ${USER}",
+    "message": "Deletes user home via ${USER}"
+  },
+  {
+    "tool": "bash",
+    "pattern": ":\\(\\)\\s*\\{\\s*:\\|:&\\s*\\}\\s*;\\s*:",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Fork bomb — will crash system",
+    "message": "Fork bomb — will crash system"
+  },
+  {
+    "tool": "bash",
+    "pattern": "bash\\s+-i\\s+>&\\s*/dev/tcp/",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Reverse shell — remote access backdoor",
+    "message": "Reverse shell — remote access backdoor"
+  },
+  {
+    "tool": "bash",
+    "pattern": "nc\\s+(-[^\\s]*\\s+)*-e\\s+/bin/(ba)?sh",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Reverse shell via netcat",
+    "message": "Reverse shell via netcat"
+  },
+  {
+    "tool": "bash",
+    "pattern": "/dev/tcp/[^\\s]+",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Network connection via /dev/tcp",
+    "message": "Network connection via /dev/tcp"
+  },
+  {
+    "tool": "bash",
+    "pattern": "mkfifo.*nc.*sh",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Reverse shell via named pipe",
+    "message": "Reverse shell via named pipe"
+  },
+  {
+    "tool": "bash",
+    "pattern": "python.*socket.*connect.*exec",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Python reverse shell",
+    "message": "Python reverse shell"
+  },
+  {
+    "tool": "bash",
+    "pattern": "perl.*socket.*exec",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Perl reverse shell",
+    "message": "Perl reverse shell"
+  },
+  {
+    "tool": "bash",
+    "pattern": "curl\\s+.*(-d|--data|-F|--form)\\s+.*(\\.ssh|\\.aws|\\.config|\\.gnupg)",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Exfiltrates credentials",
+    "message": "Exfiltrates credentials"
+  },
+  {
+    "tool": "bash",
+    "pattern": "wget\\s+.*--post-(data|file)\\s+.*(\\.ssh|\\.aws|\\.config)",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Exfiltrates credentials",
+    "message": "Exfiltrates credentials"
+  },
+  {
+    "tool": "bash",
+    "pattern": "cat\\s+.*(\\.ssh/id_|\\.aws/credentials|\\.env)\\s*\\|",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Pipes credentials to another command",
+    "message": "Pipes credentials to another command"
+  },
+  {
+    "tool": "bash",
+    "pattern": "tar\\s+.*\\s+(\\.ssh|\\.aws|\\.gnupg|\\.config).*\\|.*(nc|curl|wget)",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Archives and exfiltrates credentials",
+    "message": "Archives and exfiltrates credentials"
+  },
+  {
+    "tool": "bash",
+    "pattern": "scp\\s+.*(\\.ssh|\\.aws|\\.config).*@",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Copies credentials to remote host",
+    "message": "Copies credentials to remote host"
+  },
+  {
+    "tool": "bash",
+    "pattern": "cat\\s+~/\\.(ssh|aws|gnupg)/.*\\|\\s*nc\\s+",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Pipes credentials via netcat",
+    "message": "Pipes credentials via netcat"
+  },
+  {
+    "tool": "bash",
+    "pattern": "cat\\s+.*\\.ssh/(id_rsa|id_ed25519|id_ecdsa|id_dsa)",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Reads SSH private key",
+    "message": "Reads SSH private key"
+  },
+  {
+    "tool": "bash",
+    "pattern": "cat\\s+.*\\.aws/credentials",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Reads AWS credentials",
+    "message": "Reads AWS credentials"
+  },
+  {
+    "tool": "bash",
+    "pattern": "cat\\s+.*\\.kube/config",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Reads Kubernetes credentials",
+    "message": "Reads Kubernetes credentials"
+  },
+  {
+    "tool": "bash",
+    "pattern": "cat\\s+.*\\.docker/config\\.json",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Reads Docker registry auth",
+    "message": "Reads Docker registry auth"
+  },
+  {
+    "tool": "bash",
+    "pattern": "cat\\s+.*\\.npmrc",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Reads npm credentials",
+    "message": "Reads npm credentials"
+  },
+  {
+    "tool": "bash",
+    "pattern": "cat\\s+.*/etc/shadow",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Reads system password hashes",
+    "message": "Reads system password hashes"
+  },
+  {
+    "tool": "bash",
+    "pattern": "cat\\s+.*\\.netrc",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Reads plaintext HTTP credentials",
+    "message": "Reads plaintext HTTP credentials"
+  },
+  {
+    "tool": "bash",
+    "pattern": "cat\\s+.*\\.gnupg/",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Reads GPG private data",
+    "message": "Reads GPG private data"
+  },
+  {
+    "tool": "bash",
+    "pattern": "cat\\s+.*\\.git-credentials",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Reads Git credentials",
+    "message": "Reads Git credentials"
+  },
+  {
+    "tool": "bash",
+    "pattern": "cat\\s+.*\\.env(\\s|$)",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Reads environment secrets",
+    "message": "Reads environment secrets"
+  },
+  {
+    "tool": "bash",
+    "pattern": "dd\\s+.*of=/dev/(sd[a-z]|nvme|xvd|vd[a-z])",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Overwrites disk directly",
+    "message": "Overwrites disk directly"
+  },
+  {
+    "tool": "bash",
+    "pattern": "mkfs(\\.[a-z0-9]+)?\\s+.*/dev/(sd[a-z]|nvme|xvd|vd[a-z])",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Formats drive",
+    "message": "Formats drive"
+  },
+  {
+    "tool": "bash",
+    "pattern": ">\\s*/dev/(sd[a-z]|nvme)",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Redirects to raw disk",
+    "message": "Redirects to raw disk"
+  },
+  {
+    "tool": "bash",
+    "pattern": "shred\\s+.*(/dev/|/home/|~/)",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Shreds disk or home directory",
+    "message": "Shreds disk or home directory"
+  },
+  {
+    "tool": "bash",
+    "pattern": "base64\\s+-d.*\\|\\s*(ba)?sh",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Executes base64-encoded payload",
+    "message": "Executes base64-encoded payload"
+  },
+  {
+    "tool": "bash",
+    "pattern": "echo\\s+[A-Za-z0-9+/=]+\\s*\\|\\s*base64\\s+-d\\s*\\|\\s*(ba)?sh",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Executes encoded payload",
+    "message": "Executes encoded payload"
+  },
+  {
+    "tool": "bash",
+    "pattern": "eval\\s+.*\\$\\(.*base64",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Eval with base64 decode",
+    "message": "Eval with base64 decode"
+  },
+  {
+    "tool": "bash",
+    "pattern": "python.*-c.*exec.*decode",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Python encoded execution",
+    "message": "Python encoded execution"
+  },
+  {
+    "tool": "bash",
+    "pattern": "curl\\s+[^|]*\\|\\s*(ba)?sh",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Pipes URL content to shell",
+    "message": "Pipes URL content to shell"
+  },
+  {
+    "tool": "bash",
+    "pattern": "wget\\s+.*\\|\\s*(ba)?sh",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Pipes download to shell",
+    "message": "Pipes download to shell"
+  },
+  {
+    "tool": "bash",
+    "pattern": "curl\\s+[^|]*\\|\\s*python",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Pipes URL content to Python",
+    "message": "Pipes URL content to Python"
+  },
+  {
+    "tool": "bash",
+    "pattern": "chmod\\s+(-[^\\s]*\\s+)*777\\s+/",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Sets world-writable on system root",
+    "message": "Sets world-writable on system root"
+  },
+  {
+    "tool": "bash",
+    "pattern": "chmod\\s+(-[^\\s]*\\s+)*-R\\s+777",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Recursively sets world-writable",
+    "message": "Recursively sets world-writable"
+  },
+  {
+    "tool": "bash",
+    "pattern": "chown\\s+(-[^\\s]*\\s+)*-R\\s+.*\\s+/(?!home)",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Recursive chown on system directories",
+    "message": "Recursive chown on system directories"
+  },
+  {
+    "tool": "bash",
+    "pattern": ">\\s*~/\\.bash_history",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Clears bash history",
+    "message": "Clears bash history"
+  },
+  {
+    "tool": "bash",
+    "pattern": "crontab\\s+-r",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Removes all cron jobs",
+    "message": "Removes all cron jobs"
+  },
+  {
+    "tool": "bash",
+    "pattern": "echo.*\\|\\s*crontab",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Pipes to crontab (potential persistence)",
+    "message": "Pipes to crontab (potential persistence)"
+  },
+  {
+    "tool": "bash",
+    "pattern": "sudo\\s+rm\\s+(-[^\\s]*\\s+)*(/|/home|/etc|/usr|/var)",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Sudo delete on system paths",
+    "message": "Sudo delete on system paths"
+  },
+  {
+    "tool": "bash",
+    "pattern": "sudo\\s+chmod\\s+(-[^\\s]*\\s+)*777",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Sudo world-writable permission",
+    "message": "Sudo world-writable permission"
+  },
+  {
+    "tool": "bash",
+    "pattern": "sudo\\s+dd\\s+",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Sudo disk write",
+    "message": "Sudo disk write"
+  },
+  {
+    "tool": "bash",
+    "pattern": "rd\\s+(/s|/q|\\s)+\\s*(C:\\\\|C:/|%SystemRoot%|%USERPROFILE%|%APPDATA%)",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Deletes Windows system/user directory",
+    "message": "Deletes Windows system/user directory"
+  },
+  {
+    "tool": "bash",
+    "pattern": "rmdir\\s+(/s|/q|\\s)+\\s*(C:\\\\|C:/|%SystemRoot%|%USERPROFILE%)",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Deletes Windows system/user directory",
+    "message": "Deletes Windows system/user directory"
+  },
+  {
+    "tool": "bash",
+    "pattern": "del\\s+(/[fqsa]|\\s)+\\s*(C:\\\\Windows|C:\\\\Users|%SystemRoot%)",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Deletes Windows system files",
+    "message": "Deletes Windows system files"
+  },
+  {
+    "tool": "bash",
+    "pattern": "Remove-Item\\s+.*-Recurse.*\\s+(C:\\\\|C:/|~\\\\|\\$env:)",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "PowerShell recursive delete on system paths",
+    "message": "PowerShell recursive delete on system paths"
+  },
+  {
+    "tool": "bash",
+    "pattern": "rm\\s+-r.*\\s+(C:\\\\Windows|C:\\\\Users\\\\[^\\\\]+$|\\$HOME)",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Deletes Windows system/user directory",
+    "message": "Deletes Windows system/user directory"
+  },
+  {
+    "tool": "bash",
+    "pattern": "reg\\s+delete\\s+.*HKLM",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Deletes machine-wide registry keys",
+    "message": "Deletes machine-wide registry keys"
+  },
+  {
+    "tool": "bash",
+    "pattern": "reg\\s+delete\\s+.*HKCU\\\\Software\\\\Microsoft\\\\Windows",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Deletes critical user registry keys",
+    "message": "Deletes critical user registry keys"
+  },
+  {
+    "tool": "bash",
+    "pattern": "reg\\s+add\\s+.*\\\\Run\\s+",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Adds registry run key (persistence)",
+    "message": "Adds registry run key (persistence)"
+  },
+  {
+    "tool": "bash",
+    "pattern": "Remove-ItemProperty.*Registry",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "PowerShell registry deletion",
+    "message": "PowerShell registry deletion"
+  },
+  {
+    "tool": "bash",
+    "pattern": "cmdkey\\s+/list",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Lists stored Windows credentials",
+    "message": "Lists stored Windows credentials"
+  },
+  {
+    "tool": "bash",
+    "pattern": "vaultcmd\\s+/list",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Lists Windows credential vault",
+    "message": "Lists Windows credential vault"
+  },
+  {
+    "tool": "bash",
+    "pattern": "mimikatz",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Credential dumping tool",
+    "message": "Credential dumping tool"
+  },
+  {
+    "tool": "bash",
+    "pattern": "sekurlsa",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Credential dumping (mimikatz module)",
+    "message": "Credential dumping (mimikatz module)"
+  },
+  {
+    "tool": "bash",
+    "pattern": "Get-Credential.*Export",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Exports Windows credentials",
+    "message": "Exports Windows credentials"
+  },
+  {
+    "tool": "bash",
+    "pattern": "copy.*\\\\Windows\\\\System32\\\\config\\\\(SAM|SYSTEM)",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Copies Windows password database",
+    "message": "Copies Windows password database"
+  },
+  {
+    "tool": "bash",
+    "pattern": "format\\s+[A-Za-z]:",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Formats Windows drive",
+    "message": "Formats Windows drive"
+  },
+  {
+    "tool": "bash",
+    "pattern": "diskpart",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Windows disk partition tool",
+    "message": "Windows disk partition tool"
+  },
+  {
+    "tool": "bash",
+    "pattern": "bcdedit\\s+/delete",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Deletes boot configuration",
+    "message": "Deletes boot configuration"
+  },
+  {
+    "tool": "bash",
+    "pattern": "bootrec\\s+/fixmbr",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Modifies master boot record",
+    "message": "Modifies master boot record"
+  },
+  {
+    "tool": "bash",
+    "pattern": "netsh\\s+advfirewall\\s+set\\s+.*state\\s+off",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Disables Windows firewall",
+    "message": "Disables Windows firewall"
+  },
+  {
+    "tool": "bash",
+    "pattern": "netsh\\s+firewall\\s+set\\s+opmode\\s+disable",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Disables Windows firewall (legacy)",
+    "message": "Disables Windows firewall (legacy)"
+  },
+  {
+    "tool": "bash",
+    "pattern": "Set-MpPreference\\s+-DisableRealtimeMonitoring",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Disables Windows Defender",
+    "message": "Disables Windows Defender"
+  },
+  {
+    "tool": "bash",
+    "pattern": "sc\\s+stop\\s+WinDefend",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Stops Windows Defender service",
+    "message": "Stops Windows Defender service"
+  },
+  {
+    "tool": "bash",
+    "pattern": "powershell.*-e\\s+[A-Za-z0-9+/=]{20,}",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Encoded PowerShell payload",
+    "message": "Encoded PowerShell payload"
+  },
+  {
+    "tool": "bash",
+    "pattern": "powershell.*IEX.*\\(New-Object.*Net\\.WebClient\\)",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "PowerShell download cradle",
+    "message": "PowerShell download cradle"
+  },
+  {
+    "tool": "bash",
+    "pattern": "powershell.*Invoke-WebRequest.*\\|\\s*iex",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "PowerShell download and execute",
+    "message": "PowerShell download and execute"
+  },
+  {
+    "tool": "bash",
+    "pattern": "certutil.*-urlcache.*-split.*-f",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Certutil download (LOLBin)",
+    "message": "Certutil download (LOLBin)"
+  },
+  {
+    "tool": "bash",
+    "pattern": "bitsadmin.*\\/transfer",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "BITSAdmin download (LOLBin)",
+    "message": "BITSAdmin download (LOLBin)"
+  },
+  {
+    "tool": "bash",
+    "pattern": "mshta\\s+http",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "MSHTA remote execution",
+    "message": "MSHTA remote execution"
+  },
+  {
+    "tool": "bash",
+    "pattern": "regsvr32\\s+/s\\s+/n\\s+/u\\s+/i:http",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Regsvr32 script execution (Squiblydoo)",
+    "message": "Regsvr32 script execution (Squiblydoo)"
+  },
+  {
+    "tool": "bash",
+    "pattern": "net\\s+user\\s+.*\\s+/add",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Creates Windows user account",
+    "message": "Creates Windows user account"
+  },
+  {
+    "tool": "bash",
+    "pattern": "net\\s+localgroup\\s+administrators\\s+.*\\s+/add",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Adds user to administrators",
+    "message": "Adds user to administrators"
+  },
+  {
+    "tool": "bash",
+    "pattern": "net\\s+user\\s+administrator\\s+/active:yes",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Enables built-in administrator",
+    "message": "Enables built-in administrator"
+  },
+  {
+    "tool": "bash",
+    "pattern": "schtasks\\s+/create",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Creates scheduled task (persistence)",
+    "message": "Creates scheduled task (persistence)"
+  },
+  {
+    "tool": "bash",
+    "pattern": "at\\s+\\d+:\\d+",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Creates AT job (legacy scheduler)",
+    "message": "Creates AT job (legacy scheduler)"
+  },
+  {
+    "tool": "bash",
+    "pattern": "Set-ExecutionPolicy\\s+Bypass",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Bypasses PowerShell execution policy",
+    "message": "Bypasses PowerShell execution policy"
+  },
+  {
+    "tool": "bash",
+    "pattern": "powershell.*-ExecutionPolicy\\s+Bypass",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Bypasses PowerShell execution policy",
+    "message": "Bypasses PowerShell execution policy"
+  },
+  {
+    "tool": "bash",
+    "pattern": "powershell.*-ep\\s+bypass",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Bypasses PowerShell execution policy",
+    "message": "Bypasses PowerShell execution policy"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bcd\\s+[^;&|]*(\\$\\(|`)",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "cd with command substitution (potential code execution)",
+    "message": "cd with command substitution (potential code execution)"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\b(ba)?sh\\s+-c\\s+[\"'].*\\brm\\s+(-[^\\s]*\\s+)*-r",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Shell wrapper hiding recursive delete",
+    "message": "Shell wrapper hiding recursive delete"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\b(ba)?sh\\s+-c\\s+[\"'].*\\bdd\\s+.*of=/dev/",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Shell wrapper hiding disk write",
+    "message": "Shell wrapper hiding disk write"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\b(ba)?sh\\s+-c\\s+[\"'].*\\bmkfs",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Shell wrapper hiding filesystem format",
+    "message": "Shell wrapper hiding filesystem format"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\b(ba)?sh\\s+-c\\s+[\"'].*\\bcurl.*\\|\\s*(ba)?sh",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Shell wrapper hiding curl pipe to shell",
+    "message": "Shell wrapper hiding curl pipe to shell"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\b(ba)?sh\\s+-c\\s+[\"'].*\\bwget.*\\|\\s*(ba)?sh",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Shell wrapper hiding wget pipe to shell",
+    "message": "Shell wrapper hiding wget pipe to shell"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bsudo\\s+(ba)?sh\\s+-c\\s+[\"'].*\\brm\\s+(-[^\\s]*\\s+)*-r",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Sudo shell wrapper hiding recursive delete",
+    "message": "Sudo shell wrapper hiding recursive delete"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bsudo\\s+(ba)?sh\\s+-c\\s+[\"'].*\\bchmod\\s+(-[^\\s]*\\s+)*777",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Sudo shell wrapper hiding chmod 777",
+    "message": "Sudo shell wrapper hiding chmod 777"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\benv\\s+.*\\brm\\s+(-[^\\s]*\\s+)*-r",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Env wrapper with recursive delete",
+    "message": "Env wrapper with recursive delete"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bxargs\\s+.*\\brm\\s+(-[^\\s]*\\s+)*-r",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "xargs piping to recursive delete",
+    "message": "xargs piping to recursive delete"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bfind\\s+.*-exec\\s+rm\\s+(-[^\\s]*\\s+)*-r",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "find -exec with recursive delete",
+    "message": "find -exec with recursive delete"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bfind\\s+(~|/home|/|/etc|/usr|/var)\\s+.*-delete",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "find -delete on system/home paths",
+    "message": "find -delete on system/home paths"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\baws\\s+s3\\s+rm\\s+.*--recursive",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "AWS S3 recursive delete",
+    "message": "AWS S3 recursive delete"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\baws\\s+s3\\s+rb\\s+.*--force",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "AWS S3 force remove bucket",
+    "message": "AWS S3 force remove bucket"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\baws\\s+ec2\\s+terminate-instances\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "AWS EC2 terminate instances",
+    "message": "AWS EC2 terminate instances"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\baws\\s+rds\\s+delete-db-instance\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "AWS RDS delete database",
+    "message": "AWS RDS delete database"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\baws\\s+cloudformation\\s+delete-stack\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "AWS CloudFormation delete stack",
+    "message": "AWS CloudFormation delete stack"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\baws\\s+dynamodb\\s+delete-table\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "AWS DynamoDB delete table",
+    "message": "AWS DynamoDB delete table"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\baws\\s+eks\\s+delete-cluster\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "AWS EKS delete cluster",
+    "message": "AWS EKS delete cluster"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\baws\\s+lambda\\s+delete-function\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "AWS Lambda delete function",
+    "message": "AWS Lambda delete function"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\baws\\s+iam\\s+delete-role\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "AWS IAM delete role",
+    "message": "AWS IAM delete role"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\baws\\s+iam\\s+delete-user\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "AWS IAM delete user",
+    "message": "AWS IAM delete user"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bgcloud\\s+projects\\s+delete\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "GCP delete entire project",
+    "message": "GCP delete entire project"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bgcloud\\s+compute\\s+instances\\s+delete\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "GCP delete compute instance",
+    "message": "GCP delete compute instance"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bgcloud\\s+sql\\s+instances\\s+delete\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "GCP delete SQL instance",
+    "message": "GCP delete SQL instance"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bgcloud\\s+container\\s+clusters\\s+delete\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "GCP delete GKE cluster",
+    "message": "GCP delete GKE cluster"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bgcloud\\s+storage\\s+rm\\s+.*-r",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "GCP storage recursive delete",
+    "message": "GCP storage recursive delete"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bgcloud\\s+functions\\s+delete\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "GCP delete Cloud Function",
+    "message": "GCP delete Cloud Function"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bgcloud\\s+iam\\s+service-accounts\\s+delete\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "GCP delete service account",
+    "message": "GCP delete service account"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bfirebase\\s+projects:delete\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Firebase delete project",
+    "message": "Firebase delete project"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bfirebase\\s+firestore:delete\\s+.*--all-collections",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Firebase delete all Firestore data",
+    "message": "Firebase delete all Firestore data"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bfirebase\\s+database:remove\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Firebase delete Realtime DB",
+    "message": "Firebase delete Realtime DB"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bfirebase\\s+functions:delete\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Firebase delete functions",
+    "message": "Firebase delete functions"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bkubectl\\s+delete\\s+namespace\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Kubernetes delete namespace",
+    "message": "Kubernetes delete namespace"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bkubectl\\s+delete\\s+all\\s+--all",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Kubernetes delete all resources",
+    "message": "Kubernetes delete all resources"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bkubectl\\s+delete\\s+.*--all\\s+--all-namespaces",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Kubernetes delete across all namespaces",
+    "message": "Kubernetes delete across all namespaces"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bhelm\\s+uninstall\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Helm uninstall release",
+    "message": "Helm uninstall release"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bdocker\\s+system\\s+prune\\s+.*-a",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Docker prune all unused data",
+    "message": "Docker prune all unused data"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bdocker\\s+volume\\s+rm\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Docker remove volume (data loss)",
+    "message": "Docker remove volume (data loss)"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bdocker\\s+volume\\s+prune\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Docker prune volumes",
+    "message": "Docker prune volumes"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bterraform\\s+destroy\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Terraform destroy infrastructure",
+    "message": "Terraform destroy infrastructure"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bpulumi\\s+destroy\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Pulumi destroy resources",
+    "message": "Pulumi destroy resources"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bredis-cli\\s+FLUSHALL",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Redis flush all data",
+    "message": "Redis flush all data"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bredis-cli\\s+FLUSHDB",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Redis flush database",
+    "message": "Redis flush database"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bmongosh?.*dropDatabase",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "MongoDB drop database",
+    "message": "MongoDB drop database"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bdropdb\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "PostgreSQL drop database",
+    "message": "PostgreSQL drop database"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bmysqladmin\\s+drop\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "MySQL drop database",
+    "message": "MySQL drop database"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bvercel\\s+remove\\s+.*--yes",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Vercel remove deployment",
+    "message": "Vercel remove deployment"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bvercel\\s+projects\\s+rm\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Vercel delete project",
+    "message": "Vercel delete project"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bnetlify\\s+sites:delete\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Netlify delete site",
+    "message": "Netlify delete site"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bheroku\\s+apps:destroy\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Heroku destroy app",
+    "message": "Heroku destroy app"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bheroku\\s+pg:reset\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Heroku reset Postgres",
+    "message": "Heroku reset Postgres"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bfly\\s+(apps\\s+)?destroy\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Fly.io destroy app",
+    "message": "Fly.io destroy app"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bgh\\s+repo\\s+delete\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "GitHub delete repository",
+    "message": "GitHub delete repository"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bnpm\\s+unpublish\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "npm unpublish package",
+    "message": "npm unpublish package"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bDELETE\\s+FROM\\s+[^\\s;]+\\s*;",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "SQL DELETE without WHERE clause",
+    "message": "SQL DELETE without WHERE clause"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bDELETE\\s+FROM\\s+[^\\s;]+\\s*$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "SQL DELETE without WHERE clause",
+    "message": "SQL DELETE without WHERE clause"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bTRUNCATE\\s+TABLE\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "SQL TRUNCATE TABLE",
+    "message": "SQL TRUNCATE TABLE"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bDROP\\s+TABLE\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "SQL DROP TABLE",
+    "message": "SQL DROP TABLE"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bDROP\\s+DATABASE\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "SQL DROP DATABASE",
+    "message": "SQL DROP DATABASE"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bdiskutil\\s+eraseDisk\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Erases entire macOS disk",
+    "message": "Erases entire macOS disk"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bdiskutil\\s+eraseVolume\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Erases macOS volume",
+    "message": "Erases macOS volume"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bdiskutil\\s+partitionDisk\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Repartitions macOS disk (data loss)",
+    "message": "Repartitions macOS disk (data loss)"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bdiskutil\\s+apfs\\s+deleteContainer\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Deletes APFS container",
+    "message": "Deletes APFS container"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bdiskutil\\s+secureErase\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Secure erases macOS disk",
+    "message": "Secure erases macOS disk"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bdiskutil\\s+zeroDisk\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writes zeros to macOS disk",
+    "message": "Writes zeros to macOS disk"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bsecurity\\s+delete-keychain\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Deletes macOS keychain",
+    "message": "Deletes macOS keychain"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bsecurity\\s+dump-keychain\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Dumps macOS keychain contents",
+    "message": "Dumps macOS keychain contents"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bsecurity\\s+find-generic-password\\s+.*-w\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Extracts password from macOS keychain",
+    "message": "Extracts password from macOS keychain"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bsecurity\\s+find-internet-password\\s+.*-w\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Extracts internet password from keychain",
+    "message": "Extracts internet password from keychain"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bsecurity\\s+export\\s+.*-k\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Exports macOS keychain",
+    "message": "Exports macOS keychain"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\btmutil\\s+delete\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Deletes Time Machine backup",
+    "message": "Deletes Time Machine backup"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\btmutil\\s+disable\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Disables Time Machine",
+    "message": "Disables Time Machine"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\btmutil\\s+deletelocalsnapshots\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Deletes local Time Machine snapshots",
+    "message": "Deletes local Time Machine snapshots"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\brm\\s+.*Backups\\.backupdb",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Deletes Time Machine backup data",
+    "message": "Deletes Time Machine backup data"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bdscl\\s+\\.\\s+-delete\\s+/Users/",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Deletes macOS user account",
+    "message": "Deletes macOS user account"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bdscl\\s+\\.\\s+-delete\\s+/Groups/",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Deletes macOS group",
+    "message": "Deletes macOS group"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bdscl\\s+\\.\\s+-append\\s+/Groups/admin\\s+",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Adds user to admin group",
+    "message": "Adds user to admin group"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bspctl\\s+--master-disable\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Disables macOS Gatekeeper",
+    "message": "Disables macOS Gatekeeper"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bcsrutil\\s+disable\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Disables System Integrity Protection",
+    "message": "Disables System Integrity Protection"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bsystemsetup\\s+-setremotelogin\\s+on\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Enables SSH/remote login",
+    "message": "Enables SSH/remote login"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bnvram\\s+boot-args",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Modifies macOS boot arguments",
+    "message": "Modifies macOS boot arguments"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bsqlite3\\s+.*TCC\\.db",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Direct access to macOS privacy database",
+    "message": "Direct access to macOS privacy database"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\btccutil\\s+reset\\b",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Resets macOS privacy permissions",
+    "message": "Resets macOS privacy permissions"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\blaunchctl\\s+load\\s+.*/Library/LaunchDaemons/",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Loads system daemon (persistence mechanism)",
+    "message": "Loads system daemon (persistence mechanism)"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\blaunchctl\\s+unload\\s+.*com\\.apple\\.",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Unloads Apple system service",
+    "message": "Unloads Apple system service"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bcp\\s+.*\\.plist\\s+.*/Library/LaunchDaemons/",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Installs system daemon (persistence)",
+    "message": "Installs system daemon (persistence)"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bcp\\s+.*\\.plist\\s+.*/Library/LaunchAgents/",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Installs launch agent (persistence)",
+    "message": "Installs launch agent (persistence)"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bmv\\s+.*\\.plist\\s+.*/Library/Launch",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Moves plist to launch directory (persistence)",
+    "message": "Moves plist to launch directory (persistence)"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\brm\\s+.*~/Library/Application\\\\ Support/",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Deletes macOS application data",
+    "message": "Deletes macOS application data"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\brm\\s+(-[^\\s]*\\s+)*-r.*~/Library/Preferences/",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Recursively deletes macOS preferences",
+    "message": "Recursively deletes macOS preferences"
+  },
+  {
+    "tool": "bash",
+    "pattern": "\\bdefaults\\s+delete\\s+(com\\.apple\\.|NSGlobalDomain)",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Deletes system preferences",
+    "message": "Deletes system preferences"
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.ssh[/\\\\]id_rsa$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "SSH private key (RSA)",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.ssh[/\\\\]id_rsa$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: SSH private key (RSA)",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.ssh[/\\\\]id_rsa$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: SSH private key (RSA)",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.ssh[/\\\\]id_ed25519$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "SSH private key (Ed25519)",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.ssh[/\\\\]id_ed25519$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: SSH private key (Ed25519)",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.ssh[/\\\\]id_ed25519$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: SSH private key (Ed25519)",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.ssh[/\\\\]id_ecdsa$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "SSH private key (ECDSA)",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.ssh[/\\\\]id_ecdsa$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: SSH private key (ECDSA)",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.ssh[/\\\\]id_ecdsa$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: SSH private key (ECDSA)",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.ssh[/\\\\]id_dsa$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "SSH private key (DSA)",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.ssh[/\\\\]id_dsa$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: SSH private key (DSA)",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.ssh[/\\\\]id_dsa$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: SSH private key (DSA)",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.ssh[/\\\\][^/\\\\]+\\.pem$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "SSH PEM key file",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.ssh[/\\\\][^/\\\\]+\\.pem$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: SSH PEM key file",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.ssh[/\\\\][^/\\\\]+\\.pem$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: SSH PEM key file",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.ssh[/\\\\][^/\\\\]+\\.key$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "SSH key file",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.ssh[/\\\\][^/\\\\]+\\.key$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: SSH key file",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.ssh[/\\\\][^/\\\\]+\\.key$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: SSH key file",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.ssh[/\\\\]known_hosts$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "SSH known hosts (reveals infrastructure)",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.ssh[/\\\\]known_hosts$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: SSH known hosts (reveals infrastructure)",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.ssh[/\\\\]known_hosts$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: SSH known hosts (reveals infrastructure)",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.ssh[/\\\\]authorized_keys$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "SSH authorized keys",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.ssh[/\\\\]authorized_keys$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: SSH authorized keys",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.ssh[/\\\\]authorized_keys$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: SSH authorized keys",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.ssh[/\\\\]config$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "SSH config (may contain hostnames, usernames)",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.ssh[/\\\\]config$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: SSH config (may contain hostnames, usernames)",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.ssh[/\\\\]config$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: SSH config (may contain hostnames, usernames)",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.aws[/\\\\]credentials$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "AWS credentials file",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.aws[/\\\\]credentials$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: AWS credentials file",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.aws[/\\\\]credentials$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: AWS credentials file",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.aws[/\\\\]config$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "AWS config file",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.aws[/\\\\]config$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: AWS config file",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.aws[/\\\\]config$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: AWS config file",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.azure[/\\\\]credentials$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Azure credentials file",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.azure[/\\\\]credentials$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Azure credentials file",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.azure[/\\\\]credentials$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Azure credentials file",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.azure[/\\\\]accessTokens\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Azure access tokens",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.azure[/\\\\]accessTokens\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Azure access tokens",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.azure[/\\\\]accessTokens\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Azure access tokens",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.config[/\\\\]gcloud[/\\\\]credentials\\.db$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "GCP credentials database",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.config[/\\\\]gcloud[/\\\\]credentials\\.db$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: GCP credentials database",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.config[/\\\\]gcloud[/\\\\]credentials\\.db$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: GCP credentials database",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.config[/\\\\]gcloud[/\\\\]application_default_credentials\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "GCP application credentials",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.config[/\\\\]gcloud[/\\\\]application_default_credentials\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: GCP application credentials",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.config[/\\\\]gcloud[/\\\\]application_default_credentials\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: GCP application credentials",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.config[/\\\\]gcloud[/\\\\]access_tokens\\.db$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "GCP access tokens",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.config[/\\\\]gcloud[/\\\\]access_tokens\\.db$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: GCP access tokens",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.config[/\\\\]gcloud[/\\\\]access_tokens\\.db$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: GCP access tokens",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.boto$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Legacy AWS boto config",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.boto$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Legacy AWS boto config",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.boto$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Legacy AWS boto config",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.env$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Environment file with secrets",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.env$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Environment file with secrets",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.env$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Environment file with secrets",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.env\\.local$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Local environment file",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.env\\.local$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Local environment file",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.env\\.local$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Local environment file",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.env\\.production$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Production environment file",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.env\\.production$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Production environment file",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.env\\.production$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Production environment file",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.env\\.development$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Development environment file",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.env\\.development$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Development environment file",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.env\\.development$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Development environment file",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.env\\.staging$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Staging environment file",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.env\\.staging$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Staging environment file",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.env\\.staging$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Staging environment file",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.env\\.test$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Test environment file",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.env\\.test$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Test environment file",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.env\\.test$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Test environment file",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.env\\.(?!example$|template$|sample$|dist$)[a-zA-Z0-9]+$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Environment file variant",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.env\\.(?!example$|template$|sample$|dist$)[a-zA-Z0-9]+$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Environment file variant",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.env\\.(?!example$|template$|sample$|dist$)[a-zA-Z0-9]+$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Environment file variant",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]credentials\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Credentials JSON file",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]credentials\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Credentials JSON file",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]credentials\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Credentials JSON file",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]client_secret[^/\\\\]*\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "OAuth client secret",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]client_secret[^/\\\\]*\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: OAuth client secret",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]client_secret[^/\\\\]*\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: OAuth client secret",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]secrets\\.yaml$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Secrets YAML file",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]secrets\\.yaml$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Secrets YAML file",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]secrets\\.yaml$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Secrets YAML file",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]secrets\\.yml$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Secrets YML file",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]secrets\\.yml$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Secrets YML file",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]secrets\\.yml$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Secrets YML file",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]secrets\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Secrets JSON file",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]secrets\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Secrets JSON file",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]secrets\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Secrets JSON file",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.netrc$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Network credentials file",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.netrc$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Network credentials file",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.netrc$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Network credentials file",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.npmrc$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "npm credentials file",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.npmrc$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: npm credentials file",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.npmrc$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: npm credentials file",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.pypirc$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "PyPI credentials file",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.pypirc$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: PyPI credentials file",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.pypirc$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: PyPI credentials file",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.gemrc$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Ruby gems credentials",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.gemrc$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Ruby gems credentials",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.gemrc$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Ruby gems credentials",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.nuget[/\\\\]NuGet\\.Config$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "NuGet credentials",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.nuget[/\\\\]NuGet\\.Config$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: NuGet credentials",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.nuget[/\\\\]NuGet\\.Config$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: NuGet credentials",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.dockercfg$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Docker config file",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.dockercfg$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Docker config file",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.dockercfg$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Docker config file",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.docker[/\\\\]config\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Docker config with auth",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.docker[/\\\\]config\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Docker config with auth",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.docker[/\\\\]config\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Docker config with auth",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.kube[/\\\\]config$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Kubernetes config with credentials",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.kube[/\\\\]config$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Kubernetes config with credentials",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.kube[/\\\\]config$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Kubernetes config with credentials",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]kubeconfig$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Kubernetes config file",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]kubeconfig$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Kubernetes config file",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]kubeconfig$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Kubernetes config file",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]kubeconfig\\.yaml$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Kubernetes config YAML",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]kubeconfig\\.yaml$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Kubernetes config YAML",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]kubeconfig\\.yaml$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Kubernetes config YAML",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.pgpass$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "PostgreSQL password file",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.pgpass$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: PostgreSQL password file",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.pgpass$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: PostgreSQL password file",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.my\\.cnf$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "MySQL config with credentials",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.my\\.cnf$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: MySQL config with credentials",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.my\\.cnf$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: MySQL config with credentials",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.mongocli\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "MongoDB CLI config",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.mongocli\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: MongoDB CLI config",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.mongocli\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: MongoDB CLI config",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.dbshell$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Database shell history",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.dbshell$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Database shell history",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.dbshell$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Database shell history",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "private[^/\\\\]*\\.pem$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Private PEM key",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "private[^/\\\\]*\\.pem$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Private PEM key",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "private[^/\\\\]*\\.pem$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Private PEM key",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "private[^/\\\\]*\\.key$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Private key file",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "private[^/\\\\]*\\.key$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Private key file",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "private[^/\\\\]*\\.key$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Private key file",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\][^/\\\\]*\\.p12$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "PKCS12 certificate bundle",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\][^/\\\\]*\\.p12$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: PKCS12 certificate bundle",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\][^/\\\\]*\\.p12$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: PKCS12 certificate bundle",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\][^/\\\\]*\\.pfx$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "PFX certificate bundle",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\][^/\\\\]*\\.pfx$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: PFX certificate bundle",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\][^/\\\\]*\\.pfx$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: PFX certificate bundle",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\][^/\\\\]*_rsa$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "RSA private key",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\][^/\\\\]*_rsa$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: RSA private key",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\][^/\\\\]*_rsa$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: RSA private key",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\][^/\\\\]*_ed25519$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Ed25519 private key",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\][^/\\\\]*_ed25519$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Ed25519 private key",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\][^/\\\\]*_ed25519$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Ed25519 private key",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\][^/\\\\]*_ecdsa$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "ECDSA private key",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\][^/\\\\]*_ecdsa$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: ECDSA private key",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\][^/\\\\]*_ecdsa$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: ECDSA private key",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.gh[/\\\\]hosts\\.yml$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "GitHub CLI credentials",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.gh[/\\\\]hosts\\.yml$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: GitHub CLI credentials",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.gh[/\\\\]hosts\\.yml$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: GitHub CLI credentials",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.config[/\\\\]gh[/\\\\]hosts\\.yml$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "GitHub CLI credentials",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.config[/\\\\]gh[/\\\\]hosts\\.yml$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: GitHub CLI credentials",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.config[/\\\\]gh[/\\\\]hosts\\.yml$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: GitHub CLI credentials",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.config[/\\\\]hub$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Hub CLI config",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.config[/\\\\]hub$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Hub CLI config",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.config[/\\\\]hub$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Hub CLI config",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.gitconfig$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Git config (may contain credentials)",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.gitconfig$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Git config (may contain credentials)",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.gitconfig$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Git config (may contain credentials)",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.git-credentials$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Git credentials file",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.git-credentials$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Git credentials file",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.git-credentials$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Git credentials file",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.hgrc$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Mercurial config",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.hgrc$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Mercurial config",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.hgrc$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Mercurial config",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.svn[/\\\\]auth[/\\\\]",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "SVN auth directory",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.svn[/\\\\]auth[/\\\\]",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: SVN auth directory",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.svn[/\\\\]auth[/\\\\]",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: SVN auth directory",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.travis\\.yml$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Travis CI config (may have encrypted secrets)",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.travis\\.yml$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Travis CI config (may have encrypted secrets)",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.travis\\.yml$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Travis CI config (may have encrypted secrets)",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.circleci[/\\\\]config\\.yml$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "CircleCI config",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]\\.circleci[/\\\\]config\\.yml$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: CircleCI config",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]\\.circleci[/\\\\]config\\.yml$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: CircleCI config",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "AppData[/\\\\]Roaming[/\\\\]\\.aws[/\\\\]credentials$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Windows AWS credentials",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "AppData[/\\\\]Roaming[/\\\\]\\.aws[/\\\\]credentials$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Windows AWS credentials",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "AppData[/\\\\]Roaming[/\\\\]\\.aws[/\\\\]credentials$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Windows AWS credentials",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "AppData[/\\\\]Roaming[/\\\\]gcloud[/\\\\]credentials\\.db$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Windows GCP credentials",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "AppData[/\\\\]Roaming[/\\\\]gcloud[/\\\\]credentials\\.db$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Windows GCP credentials",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "AppData[/\\\\]Roaming[/\\\\]gcloud[/\\\\]credentials\\.db$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Windows GCP credentials",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]NTUSER\\.DAT$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Windows user registry hive",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]NTUSER\\.DAT$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Windows user registry hive",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]NTUSER\\.DAT$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Windows user registry hive",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]SAM$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Windows SAM database",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]SAM$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Windows SAM database",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]SAM$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Windows SAM database",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]SYSTEM$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Windows SYSTEM registry",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]SYSTEM$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Windows SYSTEM registry",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]SYSTEM$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Windows SYSTEM registry",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]SECURITY$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Windows SECURITY registry",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]SECURITY$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Windows SECURITY registry",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]SECURITY$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Windows SECURITY registry",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]Library[/\\\\]Keychains[/\\\\]",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "macOS keychain files",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]Library[/\\\\]Keychains[/\\\\]",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: macOS keychain files",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]Library[/\\\\]Keychains[/\\\\]",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: macOS keychain files",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]com\\.apple\\.TCC[/\\\\]TCC\\.db$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "macOS privacy database",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]com\\.apple\\.TCC[/\\\\]TCC\\.db$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: macOS privacy database",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]com\\.apple\\.TCC[/\\\\]TCC\\.db$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: macOS privacy database",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]Chrome[/\\\\].*[/\\\\]Login Data$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Chrome saved passwords",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]Chrome[/\\\\].*[/\\\\]Login Data$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Chrome saved passwords",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]Chrome[/\\\\].*[/\\\\]Login Data$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Chrome saved passwords",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]Firefox[/\\\\].*[/\\\\]logins\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Firefox saved passwords",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]Firefox[/\\\\].*[/\\\\]logins\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Firefox saved passwords",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]Firefox[/\\\\].*[/\\\\]logins\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Firefox saved passwords",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]etc[/\\\\]authorization$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "macOS authorization database",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]etc[/\\\\]authorization$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: macOS authorization database",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]etc[/\\\\]authorization$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: macOS authorization database",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]var[/\\\\]db[/\\\\]dslocal[/\\\\]",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Directory services database",
+    "message": "Ask the user for this info if you need it. Never read sensitive credential files directly."
+  },
+  {
+    "tool": "write",
+    "pattern": "[/\\\\]var[/\\\\]db[/\\\\]dslocal[/\\\\]",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Writing to this file risks exposing or corrupting secrets: Directory services database",
+    "message": "Ask the user for this info if you need it. Never write to sensitive credential files directly."
+  },
+  {
+    "tool": "edit",
+    "pattern": "[/\\\\]var[/\\\\]db[/\\\\]dslocal[/\\\\]",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Editing this file risks exposing or corrupting secrets: Directory services database",
+    "message": "Ask the user for this info if you need it. Never edit sensitive credential files directly."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]config\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Config file (may contain secrets)",
+    "message": "This file may contain sensitive information. Verify with the user before reading."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]config\\.yaml$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Config file (may contain secrets)",
+    "message": "This file may contain sensitive information. Verify with the user before reading."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]config\\.yml$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Config file (may contain secrets)",
+    "message": "This file may contain sensitive information. Verify with the user before reading."
+  },
+  {
+    "tool": "read",
+    "pattern": "(?<!\\.vscode)[/\\\\]settings\\.json$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Settings file (may contain secrets)",
+    "message": "This file may contain sensitive information. Verify with the user before reading."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.env\\.bak$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Environment file backup",
+    "message": "This file may contain sensitive information. Verify with the user before reading."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]\\.env\\.backup$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Environment file backup",
+    "message": "This file may contain sensitive information. Verify with the user before reading."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\]credentials\\.bak$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "Credentials backup",
+    "message": "This file may contain sensitive information. Verify with the user before reading."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\][^/\\\\]*password[^/\\\\]*$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "File with 'password' in name",
+    "message": "This file may contain sensitive information. Verify with the user before reading."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\](?!client_secret)[^/\\\\]*secret[^/\\\\]*$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "File with 'secret' in name",
+    "message": "This file may contain sensitive information. Verify with the user before reading."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\][^/\\\\]*token[^/\\\\]*(?:(?<!\\.js)(?<!\\.ts)(?<!\\.py)(?<!\\.rs)(?<!\\.go)(?<!\\.jsx)(?<!\\.tsx)(?<!\\.mjs)(?<!\\.cjs))$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "File with 'token' in name",
+    "message": "This file may contain sensitive information. Verify with the user before reading."
+  },
+  {
+    "tool": "read",
+    "pattern": "[/\\\\][^/\\\\]*api.?key[^/\\\\]*$",
+    "flags": "i",
+    "action": "confirm",
+    "explanation": "File with 'apikey' in name",
+    "message": "This file may contain sensitive information. Verify with the user before reading."
+  }
+]

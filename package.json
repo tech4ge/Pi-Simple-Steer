@@ -1,0 +1,14 @@
+{
+  "name": "pi-simple-steer",
+  "version": "1.0.0",
+  "private": true,
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.3",
+    "typescript": "^6.0.3"
+  }
+}
